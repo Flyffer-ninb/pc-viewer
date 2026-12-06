@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Характеристики ПК</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+               background: #f5f5f7; margin: 0; padding: 16px; }
+        .card { background: white; border-radius: 16px; padding: 20px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.08); max-width: 500px; margin: 0 auto; }
+        h1 { font-size: 22px; margin: 0 0 8px 0; color: #1d1d1f; }
+        .sub { color: #86868b; font-size: 14px; margin-bottom: 20px; }
+        .spec { display: flex; justify-content: space-between; padding: 10px 0;
+                border-bottom: 1px solid #e5e5ea; }
+        .spec:last-child { border-bottom: none; }
+        .label { color: #86868b; font-size: 14px; }
+        .value { font-weight: 600; color: #1d1d1f; text-align: right; max-width: 60%; }
+        .error { color: #ff3b30; text-align: center; padding: 40px; }
+        .badge { display: inline-block; background: #007aff; color: white;
+                 border-radius: 20px; padding: 4px 12px; font-size: 12px; margin-top: 8px; }
+    </style>
+</head>
+<body>
+<div class="card" id="app">Загрузка...</div>
+<script>
+    const params = new URLSearchParams(location.search);
+    const raw = params.get('d');
+    const app = document.getElementById('app');
+
+    if (!raw) {
+        app.innerHTML = '<div class="error">Нет данных в ссылке</div>';
+    } else {
+        try {
+            const json = decodeURIComponent(escape(atob(raw)));
+            const s = JSON.parse(json);
+
+            const rows = [
+                ['Название', s.Name], ['Тип', s.Type], ['Владелец', s.Owner],
+                ['Серийный №', s.Serial],
+                ['Процессор', s.CPU], ['Сокет', s.Socket],
+                ['Ядра / Потоки', s.Cores + ' / ' + s.Threads],
+                ['Частота', s.BaseGHz + ' – ' + s.BoostGHz + ' ГГц'],
+                ['Кэш L3', s.CacheMB + ' МБ'], ['TDP', s.TDP + ' Вт'],
+                ['Память', s.RAM_GB + ' ГБ ' + s.RAM_Type + ' ' + s.RAM_SpeedMHz + ' МГц'],
+                ['Видеокарта', s.GPU + (s.VRAM_GB ? ' (' + s.VRAM_GB + ' ГБ)' : '')],
+                ['Диск', s.Storage + ' ' + s.Storage_GB + ' ГБ'],
+                ['Материнская плата', s.Motherboard],
+                ['Блок питания', s.PSU + ' ' + s.PSU_Watt + ' Вт'],
+                ['ОС', s.OS],
+                ['Заметки', s.Notes]
+            ].filter(r => r[1]);
+
+            app.innerHTML = `
+                <h1>${s.Name || 'Компьютер'}</h1>
+                <div class="sub">${s.Type === 'Laptop' ? 'Ноутбук' : 'ПК'}${s.Owner ? ' · ' + s.Owner : ''}</div>
+                ${rows.map(r => `
+                    <div class="spec">
+                        <span class="label">${r[0]}</span>
+                        <span class="value">${r[1]}</span>
+                    </div>
+                `).join('')}
+                <div class="badge">Данные из QR-кода</div>
+            `;
+        } catch(e) {
+            app.innerHTML = '<div class="error">Ошибка чтения данных: ' + e.message + '</div>';
+        }
+    }
+</script>
+</body>
+</html>
